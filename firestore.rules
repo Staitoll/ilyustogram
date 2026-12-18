@@ -1,0 +1,384 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ===== Администраторы (разработчики) =====
+    // Впишите сюда UID администраторов — тот же список, что и в
+    // js/firebase-config.js (window.ILYUSTOGRAM_ADMIN_UIDS).
+    // Свой UID можно скопировать в окне «Профиль» → «ID аккаунта».
+    // Строка-заглушка ниже никогда не совпадёт с настоящим UID.
+    function adminUids() {
+      return [
+        'meTAdIlCo2XGH5FimFM3rWdSfGB2',
+        'UEhQ9JfJXXdJqD6ZSnIIabqO6992'
+      ];
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.uid in adminUids();
+    }
+
+    function isMember(chat) {
+      return signedIn() && request.auth.uid in chat.members;
+    }
+
+    function isChatMember(chatId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+    }
+
+    function getUpload(uploadId) {
+      return get(/databases/$(database)/documents/uploads/$(uploadId)).data;
+    }
+
+    function maxMembers() {
+      return 50;
+    }
+
+    // Никнейм: 3–20 символов, начинается с латинской буквы,
+    // дальше латинские буквы, цифры и подчёркивание.
+    function validNickname(nickname) {
+      return nickname is string
+        && nickname.matches('^[a-z][a-z0-9_]{2,19}$');
+    }
+
+    // В документе nicknames/{nickname} после операции должен лежать
+    // никнейм, принадлежащий этому же пользователю. Проверка через
+    // getAfter нужна, чтобы занятость никнейма нельзя было обойти
+    // (в том числе при смене ника в одном batch).
+    function nicknameOwned(nickname, uid) {
+      return existsAfter(/databases/$(database)/documents/nicknames/$(nickname))
+        && getAfter(/databases/$(database)/documents/nicknames/$(nickname)).data.uid == uid;
+    }
+
+    // Публичный профиль. Email здесь запрещён: он хранится только
+    // в Firebase Authentication и никогда не записывается в Firestore.
+    function validPublicProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'name', 'nickname', 'photoURL', 'about', 'color',
+          'online', 'lastSeen', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'nickname', 'photoURL', 'about', 'color',
+          'online', 'lastSeen', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 40
+        && validNickname(data.nickname)
+        && data.about is string
+        && data.about.size() <= 160
+        && data.color is string
+        && data.color.size() >= 1
+        && data.color.size() <= 32
+        && data.photoURL is string
+        && data.photoURL.size() <= 300000
+        && data.online is bool
+        && (data.lastSeen == null || data.lastSeen is timestamp)
+        && (data.createdAt == null || data.createdAt is timestamp)
+        && (data.updatedAt == null || data.updatedAt is timestamp);
+    }
+
+    // Ссылка на стикер: встроенная картинка (data URL), внешняя https-ссылка
+    // или файл из папки stickers/ на сайте.
+    function validStickerUrl(url) {
+      return url is string
+        && url.size() <= 180000
+        && (
+          url.matches('^data:image/(png|jpeg|jpg|webp|gif|svg\\+xml)[;,].*')
+          || url.matches('^https?://.*')
+          || url.matches('^stickers/[a-z0-9_.-]+$')
+        );
+    }
+
+    // Вложение сообщения:
+    //  • photo/file/voice/video — ссылка на uploads/{id} с частями файла;
+    //  • sticker — короткое описание стикера прямо в сообщении.
+    function validAttachment(a, messageId) {
+      return a == null || (
+        a is map
+        && a.kind is string
+        && (
+          (
+            a.kind in ['image', 'file', 'voice', 'video']
+            && a.keys().hasAll(['storage', 'uploadId', 'name', 'size', 'contentType', 'kind', 'chunks'])
+            && a.keys().hasOnly(['storage', 'uploadId', 'name', 'size', 'contentType', 'kind', 'chunks', 'duration'])
+            && a.storage == 'firestore'
+            && a.uploadId == messageId
+            && a.name is string
+            && a.name.size() >= 1
+            && a.name.size() <= 180
+            && a.size is int
+            && a.size >= 0
+            && a.size <= 20 * 1024 * 1024
+            && a.contentType is string
+            && a.contentType.size() <= 120
+            && a.chunks is int
+            && a.chunks >= 0
+            && a.chunks <= 32
+            && (
+              a.kind in ['voice', 'video']
+                ? (a.get('duration', 0) is number && a.get('duration', 0) >= 0 && a.get('duration', 0) <= 600)
+                : true
+            )
+          )
+          || (
+            a.kind == 'sticker'
+            && a.keys().hasAll(['kind', 'id', 'packId', 'name', 'url', 'contentType', 'size'])
+            && a.keys().hasOnly(['kind', 'id', 'packId', 'name', 'url', 'contentType', 'size'])
+            && a.id is string
+            && a.id.size() <= 60
+            && a.packId is string
+            && a.packId.size() <= 60
+            && a.name is string
+            && a.name.size() >= 1
+            && a.name.size() <= 60
+            && a.contentType is string
+            && a.contentType.size() <= 80
+            && a.size is int
+            && a.size >= 0
+            && validStickerUrl(a.url)
+          )
+        )
+      );
+    }
+
+    // Коллекция стикеров из админ-панели.
+    function validStickerPack(data) {
+      return data.keys().hasAll(['title', 'stickers', 'builtin', 'order', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'stickers', 'builtin', 'order', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 40
+        && data.stickers is list
+        && data.stickers.size() >= 1
+        && data.stickers.size() <= 24
+        && data.builtin == false
+        && data.order is number
+        && data.createdBy == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Никнеймы: уникальный указатель nickname -> uid.
+    // get разрешён всем, чтобы проверять занятость ника ещё до регистрации;
+    // перечислять все никнеймы нельзя.
+    match /nicknames/{nickname} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if signedIn()
+        && validNickname(nickname)
+        && request.resource.data.keys().hasAll(['uid', 'nickname', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname == nickname
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if false;
+
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Публичные профили: читать может любой вошедший (нужно для списка
+    // людей и поиска по никнейму), писать — только владелец.
+    // Email в профиле отсутствует: его видит только сам владелец,
+    // получая из Firebase Auth.
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if isSelf(uid)
+        && validPublicProfile(request.resource.data, uid)
+        && nicknameOwned(request.resource.data.nickname, uid);
+
+      allow update: if isSelf(uid)
+        && validPublicProfile(request.resource.data, uid)
+        && (
+          request.resource.data.nickname == resource.data.nickname
+          || nicknameOwned(request.resource.data.nickname, uid)
+        );
+
+      allow delete: if false;
+    }
+
+    // Чаты: доступны только участникам. Администратор может читать
+    // список всех чатов для подсчёта статистики в админ-панели.
+    match /chats/{chatId} {
+      // Одиночное чтение (в том числе transaction.get при создании личного
+      // чата). Если документа ещё нет (resource == null), чтение разрешено —
+      // иначе транзакция createDirectChat получает permission-denied и
+      // личный чат не создаётся.
+      allow get: if signedIn() && (
+        resource == null
+        || isMember(resource.data)
+        || isAdmin()
+      );
+
+      // Запросы списка: обычный пользователь получает только свои чаты
+      // (where('members', 'array-contains', uid)), админ — все чаты.
+      allow list: if signedIn() && (isMember(resource.data) || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= maxMembers()
+        && request.resource.data.type in ['direct', 'group']
+        && (
+          (
+            request.resource.data.type == 'direct'
+            && request.resource.data.members.size() == 2
+            && request.resource.data.title == ''
+          )
+          ||
+          (
+            request.resource.data.type == 'group'
+            && request.resource.data.title is string
+            && request.resource.data.title.size() > 0
+            && request.resource.data.title.size() <= 60
+          )
+        );
+
+      // Состав чата в этой версии неизменен. Каждый может менять
+      // только свои отметки прочтения и свой индикатор набора текста.
+      allow update: if isMember(resource.data)
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.get('reads', {}).diff(resource.data.get('reads', {}))
+             .affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.get('typing', {}).diff(resource.data.get('typing', {}))
+             .affectedKeys().hasOnly([request.auth.uid]);
+
+      allow delete: if false;
+
+      // Сообщения: читают и создают только участники чата.
+      match /messages/{messageId} {
+        allow read: if isMember(
+          get(/databases/$(database)/documents/chats/$(chatId)).data
+        );
+
+        allow create: if isMember(
+          get(/databases/$(database)/documents/chats/$(chatId)).data
+        )
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 4000
+          && request.resource.data.keys().hasOnly([
+            'senderId', 'senderName', 'senderPhoto', 'text', 'attachment', 'createdAt'
+          ])
+          && validAttachment(request.resource.data.get('attachment', null), messageId);
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Вложения (фото, файлы, голосовые и видеосообщения) хранятся в Firestore
+    // (бесплатный тариф Spark, без Firebase Storage). Файл режется на части
+    // по ~700 КБ (в base64), каждая часть — отдельный документ меньше лимита
+    // Firestore в 1 МиБ. uploadId совпадает с id сообщения, к которому
+    // прикреплён файл.
+    match /uploads/{uploadId} {
+      // Удалённый/отсутствующий файл тоже можно «прочитать» (getDoc вернёт
+      // «не существует»), чтобы проверка после очистки не падала с ошибкой доступа.
+      allow get: if signedIn() && (resource == null || isChatMember(resource.data.chatId));
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'ownerId', 'chatId', 'name', 'size', 'contentType', 'kind', 'chunks', 'chunkSize', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'chatId', 'name', 'size', 'contentType', 'kind', 'chunks', 'chunkSize', 'createdAt', 'duration'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && isChatMember(request.resource.data.chatId)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 180
+        && request.resource.data.contentType is string
+        && request.resource.data.contentType.size() <= 120
+        && request.resource.data.kind in ['image', 'file', 'voice', 'video']
+        && (
+          request.resource.data.kind in ['voice', 'video']
+            ? (request.resource.data.get('duration', 0) is number && request.resource.data.get('duration', 0) >= 0 && request.resource.data.get('duration', 0) <= 600)
+            : true
+        )
+        && request.resource.data.size is int
+        && request.resource.data.size >= 0
+        && request.resource.data.size <= 20 * 1024 * 1024
+        && request.resource.data.chunks is int
+        && request.resource.data.chunks >= 0
+        && request.resource.data.chunks <= 32
+        && request.resource.data.chunkSize is int
+        && request.resource.data.chunkSize >= 1
+        && request.resource.data.chunkSize <= 716800
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if false;
+
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && isChatMember(resource.data.chatId);
+
+      match /chunks/{chunkIndex} {
+        allow get: if signedIn()
+          && isChatMember(getUpload(uploadId).chatId);
+
+        allow list: if false;
+
+        allow create: if signedIn()
+          && getUpload(uploadId).ownerId == request.auth.uid
+          && isChatMember(getUpload(uploadId).chatId)
+          && request.resource.data.keys().hasAll(['index', 'data'])
+          && request.resource.data.keys().hasOnly(['index', 'data'])
+          && request.resource.data.index is int
+          && request.resource.data.index >= 0
+          && request.resource.data.index < getUpload(uploadId).chunks
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 1000000;
+
+        allow update: if false;
+
+        allow delete: if signedIn()
+          && getUpload(uploadId).ownerId == request.auth.uid;
+      }
+    }
+
+    // Коллекции стикеров: читают все вошедшие, создают и удаляют
+    // только администраторы (через админ-панель).
+    match /stickers/{packId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validStickerPack(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Объявление для всех пользователей вверху списка чатов.
+    match /meta/announcement {
+      allow read: if signedIn();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['text', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasOnly(['text', 'updatedAt', 'updatedBy'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 240
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
+    // Всё остальное закрыто.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
