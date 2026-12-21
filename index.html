@@ -1,0 +1,407 @@
+﻿<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Илюстограм — мессенджер для своих</title>
+  <meta name="description" content="Илюстограм — лёгкий мессенджер с личными и групповыми чатами, фото, файлами, онлайн-статусами и галочками прочтения.">
+  <meta name="theme-color" content="#5b5bd6">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ilyustogram:theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235b5bd6'/%3E%3Cstop offset='1' stop-color='%230ea5a4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M46 30.5c0 8-7.2 14.5-16 14.5-2.1 0-4.1-.4-6-1.1L15 47l3-7.1A13.6 13.6 0 0 1 14 30.5C14 22.5 21.2 16 30 16s16 6.5 16 14.5Z' fill='none' stroke='white' stroke-width='3.4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='31' r='2' fill='white'/%3E%3Ccircle cx='30' cy='31' r='2' fill='white'/%3E%3Ccircle cx='36' cy='31' r='2' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css?v=11">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-logo" viewBox="0 0 24 24">
+      <path d="M21 11.5c0 4.7-4.2 8.5-9.5 8.5-1.2 0-2.4-.2-3.5-.6L3 21l1.7-4.2A8.1 8.1 0 0 1 2 11.5C2 6.8 6.2 3 11.5 3S21 6.8 21 11.5Z"/>
+      <path d="M8.2 11.5h.01M11.5 11.5h.01M14.8 11.5h.01"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.4 11.6-8.5 8.5a6 6 0 0 1-8.5-8.5l8.5-8.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8l7.8-7.8"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-checks" viewBox="0 0 24 24"><path d="m2 12 5 5L18 6"/><path d="m11 15 2 2L23 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/><path d="m5 14 .7 1.8L7.5 16.5l-1.8.7L5 19l-.7-1.8L2.5 16.5l1.8-.7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5c0 4.7-4.2 8.5-9.5 8.5-1.2 0-2.4-.2-3.5-.6L3 21l1.7-4.2A8.1 8.1 0 0 1 2 11.5C2 6.8 6.2 3 11.5 3S21 6.8 21 11.5Z"/><path d="M8 11.5h8M8 15h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-sticker" viewBox="0 0 24 24"><path d="M20 12.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.5Z"/><path d="M20 12.5 12.5 20"/><path d="M9 9.5h.01M14.5 9.5h.01M8.5 13.8s1.2 1.8 3.4 1.8c1 0 1.8-.4 2.4-1"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V22M8.5 22h7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-video-note" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.4 6 3.6-6 3.6Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13A17 17 0 0 0 18 8a6 6 0 0 0-9.3-5"/><path d="M6.3 6.3A5.9 5.9 0 0 0 6 8c0 7-3 7-3 9h14"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="m16 9 6 6M22 9l-6 6"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3H7l3-3-1-7Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  </svg>
+
+  <div class="boot-screen" id="boot-screen">
+    <div class="boot-mark"><svg class="ic" width="30" height="30"><use href="#i-logo"></use></svg></div>
+    <div class="boot-title">Илюстограм</div>
+    <div class="boot-spinner" aria-label="Загрузка"></div>
+  </div>
+
+  <div class="app-frame" id="app-frame" hidden>
+    <aside class="sidebar" id="sidebar">
+      <header class="side-top">
+        <div class="brand">
+          <span class="brand-mark"><svg class="ic" width="23" height="23"><use href="#i-logo"></use></svg></span>
+          <span class="brand-text">Илюстограм<small>мессенджер</small></span>
+        </div>
+        <div class="side-top-actions">
+          <button class="icon-btn notif-btn" id="notif-btn" type="button" data-action="notify-settings" aria-label="Настройки уведомлений" title="Уведомления">
+            <svg class="ic" width="19" height="19"><use id="notif-icon" href="#i-bell"></use></svg>
+            <span class="notif-dot" id="notif-dot" hidden></span>
+          </button>
+          <button class="icon-btn theme-toggle" type="button" data-action="toggle-theme" aria-label="Переключить тему" title="Сменить тему">
+            <svg class="ic sun" width="19" height="19"><use href="#i-sun"></use></svg>
+            <svg class="ic moon" width="19" height="19"><use href="#i-moon"></use></svg>
+          </button>
+          <button class="me-chip" id="me-chip" type="button" data-action="open-profile" aria-label="Мой профиль"></button>
+        </div>
+      </header>
+
+      <div class="side-heading">
+        <div>
+          <h1>Чаты</h1>
+          <p class="side-subtitle" id="chat-count">Загрузка…</p>
+        </div>
+        <button class="new-chat-btn" type="button" data-action="new-chat" title="Новый чат">
+          <svg class="ic" width="19" height="19"><use href="#i-plus"></use></svg>
+          <span>Новый чат</span>
+        </button>
+      </div>
+
+      <div class="announce-banner" id="announce-banner" hidden>
+        <svg class="ic" width="15" height="15"><use href="#i-sparkles"></use></svg>
+        <span id="announce-text"></span>
+        <button class="announce-close" type="button" data-action="dismiss-announcement" aria-label="Скрыть объявление" title="Скрыть">
+          <svg class="ic" width="13" height="13"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="side-search">
+        <svg class="ic" width="17" height="17"><use href="#i-search"></use></svg>
+        <input id="chat-filter" type="search" placeholder="Поиск по чатам" autocomplete="off" aria-label="Поиск по чатам">
+        <button class="filter-clear" id="filter-clear" type="button" data-action="clear-filter" aria-label="Очистить поиск" hidden>
+          <svg class="ic" width="14" height="14"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="chat-list" id="chat-list" role="list"></div>
+
+      <div class="demo-bar" id="demo-bar" hidden>
+        <span class="demo-badge"><svg class="ic" width="13" height="13"><use href="#i-sparkles"></use></svg> Демо</span>
+        <label class="demo-switch">
+          <span>Вы:</span>
+          <select id="demo-user-select" aria-label="Демо-пользователь"></select>
+        </label>
+        <button class="demo-exit" type="button" data-action="exit-demo" title="Выйти из демо-режима">Выйти</button>
+      </div>
+
+      <footer class="side-foot">
+        <span class="sync-status" id="sync-status"><span class="sync-dot"></span><span class="sync-text">Синхронизация…</span></span>
+        <span class="side-foot-links">
+          <button class="link-btn admin-link" id="admin-link" type="button" data-action="open-admin" hidden>Админ-панель</button>
+          <button class="link-btn" type="button" data-action="about">О приложении</button>
+        </span>
+      </footer>
+    </aside>
+
+    <main class="chat-pane" id="chat-pane">
+      <div class="offline-banner" id="offline-banner" hidden>
+        <svg class="ic" width="16" height="16"><use href="#i-refresh"></use></svg>
+        Нет сети. Сообщения отправятся, когда подключение вернётся.
+      </div>
+
+      <div class="chat-empty" id="chat-empty">
+        <div class="empty-art">
+          <div class="empty-bubble bubble-a">Привет! 👋</div>
+          <div class="empty-bubble bubble-b">Как дела?</div>
+          <div class="empty-bubble bubble-c">Всё супер ✨</div>
+          <div class="empty-avatar">И</div>
+        </div>
+        <h2>Начните разговор</h2>
+        <p>Выберите чат слева или создайте новый — личный или групповой.</p>
+        <button class="btn btn-primary" type="button" data-action="new-chat">
+          <svg class="ic" width="17" height="17"><use href="#i-plus"></use></svg>
+          Новый чат
+        </button>
+        <div class="empty-hints">
+          <span><svg class="ic" width="14" height="14"><use href="#i-lock"></use></svg> Только участники</span>
+          <span><svg class="ic" width="14" height="14"><use href="#i-sparkles"></use></svg> Онлайн и прочитано</span>
+        </div>
+      </div>
+
+      <section class="conversation" id="conversation" hidden>
+        <header class="chat-head" id="chat-head">
+          <button class="icon-btn back-btn" type="button" data-action="close-chat" aria-label="Назад к чатам">
+            <svg class="ic" width="21" height="21"><use href="#i-back"></use></svg>
+          </button>
+          <button class="chat-person" id="chat-person" type="button" data-action="chat-info">
+            <span class="chat-person-avatar" id="chat-person-avatar"></span>
+            <span class="chat-person-text">
+              <span class="chat-person-name" id="chat-person-name">Чат</span>
+              <span class="chat-person-status" id="chat-person-status"></span>
+            </span>
+          </button>
+          <div class="chat-head-actions">
+            <button class="icon-btn" type="button" data-action="chat-info" aria-label="Информация о чате" title="Информация">
+              <svg class="ic" width="20" height="20"><use href="#i-info"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="pinned-banner" id="pinned-banner" hidden></div>
+
+        <div class="messages-wrap" id="messages-wrap">
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <button class="scroll-down" id="scroll-down" type="button" data-action="scroll-down" aria-label="Вниз" hidden>
+            <svg class="ic" width="18" height="18"><use href="#i-arrow-down"></use></svg>
+            <span class="scroll-badge" id="scroll-badge" hidden></span>
+          </button>
+        </div>
+
+        <div class="composer-wrap" id="composer-wrap">
+          <div class="recording-bar" id="recording-bar" hidden></div>
+          <div class="composer-banner" id="composer-banner" hidden></div>
+          <div class="attachment-preview" id="attachment-preview" hidden></div>
+          <form class="composer" id="composer" autocomplete="off">
+            <button class="composer-btn" type="button" data-action="attach" aria-label="Прикрепить файл" title="Прикрепить фото или файл">
+              <svg class="ic" width="21" height="21"><use href="#i-paperclip"></use></svg>
+            </button>
+            <div class="composer-field">
+              <textarea id="message-input" rows="1" maxlength="4000" placeholder="Написать сообщение…" aria-label="Сообщение" enterkeyhint="send"></textarea>
+              <span class="char-count" id="char-count" hidden></span>
+            </div>
+            <button class="composer-btn" type="button" data-action="emoji-toggle" aria-label="Эмодзи" title="Эмодзи">
+              <svg class="ic" width="21" height="21"><use href="#i-smile"></use></svg>
+            </button>
+            <button class="composer-btn" type="button" data-action="sticker-toggle" aria-label="Стикеры" title="Стикеры">
+              <svg class="ic" width="21" height="21"><use href="#i-sticker"></use></svg>
+            </button>
+            <button class="composer-btn" type="button" data-action="video-note-start" aria-label="Видеосообщение" title="Квадратное видеосообщение">
+              <svg class="ic" width="21" height="21"><use href="#i-video-note"></use></svg>
+            </button>
+            <button class="send-btn" id="send-btn" type="submit" aria-label="Отправить" title="Отправить" hidden>
+              <svg class="ic" width="20" height="20"><use href="#i-send"></use></svg>
+            </button>
+            <button class="mic-btn" id="mic-btn" type="button" data-action="voice-start" aria-label="Записать голосовое сообщение" title="Голосовое сообщение">
+              <svg class="ic" width="20" height="20"><use href="#i-mic"></use></svg>
+            </button>
+          </form>
+          <div class="mention-pop" id="mention-pop" role="listbox" aria-label="Упоминания" hidden></div>
+          <p class="composer-hint">Enter — отправить · Shift+Enter — новая строка</p>
+        </div>
+
+        <div class="emoji-picker" id="emoji-picker" hidden>
+          <div class="emoji-head">
+            <strong>Эмодзи</strong>
+            <button class="icon-btn small" type="button" data-action="emoji-close" aria-label="Закрыть">
+              <svg class="ic" width="15" height="15"><use href="#i-x"></use></svg>
+            </button>
+          </div>
+          <div class="emoji-grid" id="emoji-grid"></div>
+        </div>
+
+        <div class="sticker-picker" id="sticker-picker" hidden>
+          <div class="emoji-head">
+            <strong>Стикеры</strong>
+            <button class="icon-btn small" type="button" data-action="sticker-close" aria-label="Закрыть">
+              <svg class="ic" width="15" height="15"><use href="#i-x"></use></svg>
+            </button>
+          </div>
+          <div class="sticker-packs" id="sticker-packs" role="tablist" aria-label="Коллекции стикеров"></div>
+          <div class="sticker-grid" id="sticker-grid"></div>
+        </div>
+
+        <div class="video-rec" id="video-rec" hidden>
+          <div class="video-rec-frame">
+            <video id="video-rec-preview" autoplay muted playsinline></video>
+            <span class="video-rec-badge"><i></i><span id="video-rec-time">0:00</span></span>
+            <span class="video-rec-hint">Видеосообщение</span>
+          </div>
+          <div class="video-rec-actions">
+            <button class="video-rec-btn cancel" type="button" data-action="video-cancel" title="Отменить" aria-label="Отменить запись">
+              <svg class="ic" width="19" height="19"><use href="#i-trash"></use></svg>
+            </button>
+            <button class="video-rec-btn send" type="button" data-action="video-send" title="Отправить" aria-label="Отправить видеосообщение">
+              <svg class="ic" width="19" height="19"><use href="#i-send"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="drop-overlay" id="drop-overlay" hidden>
+          <div class="drop-card">
+            <svg class="ic" width="34" height="34"><use href="#i-paperclip"></use></svg>
+            <strong>Отпустите файл</strong>
+            <span>до 20 МБ</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-visual">
+      <div class="auth-visual-top">
+        <div class="brand brand-light">
+          <span class="brand-mark"><svg class="ic" width="23" height="23"><use href="#i-logo"></use></svg></span>
+          <span class="brand-text">Илюстограм<small>мессенджер</small></span>
+        </div>
+      </div>
+      <div class="auth-copy">
+        <div class="auth-eyebrow"><svg class="ic" width="14" height="14"><use href="#i-sparkles"></use></svg> Общение без лишнего</div>
+        <h1>Близкие люди.<br>Простые разговоры.</h1>
+        <p>Личные и групповые чаты, фотографии, файлы, онлайн-статусы и галочки прочтения — всё в одном месте.</p>
+        <div class="auth-features">
+          <span><svg class="ic" width="15" height="15"><use href="#i-chat"></use></svg> Личные и групповые чаты</span>
+          <span><svg class="ic" width="15" height="15"><use href="#i-image"></use></svg> Фото и файлы</span>
+          <span><svg class="ic" width="15" height="15"><use href="#i-shield"></use></svg> Только участники</span>
+        </div>
+      </div>
+      <div class="auth-art" aria-hidden="true">
+        <div class="auth-orbit orbit-one"></div>
+        <div class="auth-orbit orbit-two"></div>
+        <div class="auth-bubble auth-bubble-1">Привет! 👋</div>
+        <div class="auth-bubble auth-bubble-2">Скинь фото с прогулки 📸</div>
+        <div class="auth-bubble auth-bubble-3">Уже в чате ✨</div>
+        <div class="auth-bubble auth-bubble-4">Созвонимся вечером?</div>
+        <div class="auth-float-avatar av-1">А</div>
+        <div class="auth-float-avatar av-2">М</div>
+        <div class="auth-float-avatar av-3">С</div>
+      </div>
+      <div class="auth-visual-foot">
+        <span class="auth-online-dot"></span> Синхронизация в реальном времени
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <button class="icon-btn theme-toggle auth-theme" type="button" data-action="toggle-theme" aria-label="Переключить тему" title="Сменить тему">
+        <svg class="ic sun" width="19" height="19"><use href="#i-sun"></use></svg>
+        <svg class="ic moon" width="19" height="19"><use href="#i-moon"></use></svg>
+      </button>
+
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <span class="brand-mark"><svg class="ic" width="23" height="23"><use href="#i-logo"></use></svg></span>
+          <span class="brand-text">Илюстограм<small>мессенджер</small></span>
+        </div>
+
+        <div id="auth-main">
+          <h2 id="auth-title">С возвращением</h2>
+          <p class="auth-lead" id="auth-lead">Войдите, чтобы продолжить общение.</p>
+
+          <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+            <button class="auth-tab active" type="button" role="tab" aria-selected="true" data-action="auth-tab" data-tab="login">Вход</button>
+            <button class="auth-tab" type="button" role="tab" aria-selected="false" data-action="auth-tab" data-tab="register">Регистрация</button>
+          </div>
+
+          <form class="auth-form" id="auth-form" novalidate>
+            <div class="field" id="auth-name-field" hidden>
+              <label for="auth-name">Как вас зовут?</label>
+              <input id="auth-name" type="text" maxlength="40" autocomplete="name" placeholder="Например, Илья" required>
+            </div>
+            <div class="field" id="auth-nickname-field" hidden>
+              <label for="auth-nickname">Никнейм</label>
+              <input id="auth-nickname" type="text" maxlength="21" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Например, ilya" required>
+              <span class="field-hint">По нему вас будут находить в поиске. Латинские буквы, цифры и _, от 3 до 20 символов.</span>
+            </div>
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input id="auth-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+              <span class="field-hint">Нужен для входа. Другие пользователи его не увидят.</span>
+            </div>
+            <div class="field">
+              <label for="auth-password">Пароль</label>
+              <input id="auth-password" type="password" autocomplete="current-password" placeholder="Минимум 6 символов" required>
+            </div>
+            <div class="auth-message auth-error" id="auth-error" role="alert" hidden></div>
+            <div class="auth-message auth-notice" id="auth-notice" role="status" hidden></div>
+            <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Войти</button>
+          </form>
+
+          <button class="link-btn auth-forgot" id="auth-forgot" type="button">Забыли пароль?</button>
+          <p class="auth-note">Нет аккаунта? <button class="link-btn inline" type="button" data-action="auth-tab" data-tab="register">Зарегистрируйтесь</button> — это займёт полминуты.</p>
+        </div>
+
+        <div id="auth-setup" class="auth-setup" hidden>
+          <div class="setup-icon"><svg class="ic" width="25" height="25"><use href="#i-shield"></use></svg></div>
+          <h2>Остался один шаг</h2>
+          <p class="auth-lead">Интерфейс готов. Осталось подключить Firebase — аккаунты, чаты и файлы будут синхронизироваться между устройствами.</p>
+          <ol class="setup-steps">
+            <li>Создайте проект на <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>.</li>
+            <li>Включите Authentication → Email/Password и создайте Firestore. Storage не нужен.</li>
+            <li>Скопируйте <code>firebaseConfig</code> в <code>js/firebase-config.js</code>.</li>
+            <li>Опубликуйте правила из <code>firestore.rules</code> в Firestore → Rules.</li>
+          </ol>
+          <div class="setup-actions">
+            <button class="btn btn-primary" type="button" data-action="reload">Проверить снова</button>
+            <button class="btn btn-ghost" type="button" data-action="start-demo"><svg class="ic" width="16" height="16"><use href="#i-sparkles"></use></svg> Посмотреть демо</button>
+          </div>
+          <p class="setup-note">Подробная инструкция — в файле <code>FIREBASE_SETUP.md</code>.</p>
+        </div>
+
+        <div id="auth-error-state" class="auth-setup" hidden>
+          <div class="setup-icon setup-icon-error"><svg class="ic" width="25" height="25"><use href="#i-info"></use></svg></div>
+          <h2>Не удалось открыть приложение</h2>
+          <p class="auth-lead" id="auth-error-state-text">Проверьте подключение к интернету и попробуйте снова.</p>
+          <div class="setup-actions">
+            <button class="btn btn-primary" type="button" data-action="reload">Попробовать снова</button>
+            <button class="btn btn-ghost" type="button" data-action="start-demo"><svg class="ic" width="16" height="16"><use href="#i-sparkles"></use></svg> Открыть демо</button>
+          </div>
+        </div>
+
+        <p class="auth-legal">Продолжая, вы соглашаетесь с правилами общения. Сообщения видят только участники чата.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div class="msg-menu-root" id="msg-menu-root" hidden></div>
+  <div id="crop-root" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <input type="file" id="file-input" hidden>
+  <input type="file" id="avatar-input" accept="image/*" hidden>
+  <input type="file" id="group-avatar-input" accept="image/*" hidden>
+
+  <script src="js/firebase-config.js?v=11"></script>
+  <script src="js/stickers.js?v=11"></script>
+  <script src="js/cloud.js?v=11"></script>
+  <script src="js/demo.js?v=11"></script>
+  <script src="js/ui.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+</body>
+</html>
